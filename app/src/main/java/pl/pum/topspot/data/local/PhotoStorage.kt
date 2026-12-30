@@ -15,7 +15,7 @@ import java.util.UUID
 import kotlin.math.max
 
 /**
- * Obsługa lokalnego zapisu i kompresji zdjęć punktów (maks. 3 na skałę) w filesDir.
+ * Obsługa lokalnego zapisu i kompresji zdjęć punktów w filesDir.
  */
 class PhotoStorage(private val context: Context) {
 
@@ -26,7 +26,7 @@ class PhotoStorage(private val context: Context) {
         get() = File(context.cacheDir, CAMERA_TEMP_FOLDER).apply { mkdirs() }
 
     /**
-     * Tworzy tymczasowy plik i Uri przez FileProvider dla aparatu systemowego.
+     * Tworzy tymczasowy plik i Uri przez FileProvider
      */
     fun createTempCameraUri(): Uri {
         val tempFile = File(cameraTempDir, "capture_${System.currentTimeMillis()}_${UUID.randomUUID()}.jpg")
@@ -38,13 +38,13 @@ class PhotoStorage(private val context: Context) {
     }
 
     /**
-     * Zwraca obiekt File dla ścieżki względnej zapisanej w Room.
+     * Zwraca obiekt File dla ścieżki zapisanej w Room.
      */
     fun resolveFile(relativePath: String): File = File(context.filesDir, relativePath)
 
     /**
-     * Kompresuje zdjęcie z Uri (aparat lub galeria), poprawia rotację EXIF i zapisuje w filesDir.
-     * Zwraca ścieżkę względną do zapisania w tabeli `spot_photos`.
+     * Kompresuje zdjęcie z aparatu lub galerii i zapisuje w filesDir.
+     * Zwraca ścieżkę do zapisania w tabeli `spot_photos`.
      */
     suspend fun saveCompressedPhoto(sourceUri: Uri): String = withContext(Dispatchers.IO) {
         val decoded = decodeSampledBitmap(sourceUri)

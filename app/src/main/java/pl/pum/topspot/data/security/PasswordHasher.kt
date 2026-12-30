@@ -12,7 +12,7 @@ data class HashedPassword(
 )
 
 /**
- * Lokalne hashowanie haseł algorytmem PBKDF2WithHmacSHA256 z losową solą.
+ * Lokalne hashowanie haseł algorytmem PBKDF2WithHmacSHA256 z losowym saltem
  */
 object PasswordHasher {
 

@@ -54,9 +54,8 @@ class SpotRepository(
 
     fun observeTotalTops(userId: Long): Flow<Int> = spotDao.observeTotalTops(userId)
 
-    /**
-     * Tworzy lub aktualizuje punkt wraz z listą maks. 3 zdjęć w jednej transakcji Room.
-     */
+
+//   Tworzy lub aktualizuje punkt
     suspend fun saveSpot(
         existingSpotId: Long?,
         userId: Long,
@@ -159,7 +158,7 @@ class SpotRepository(
     }
 
     /**
-     * Szybki import punktu z kodu QR (bez zdjęć).
+     * Szybki import punktu z kodu QR (oczywiście bez zdjęć).
      */
     suspend fun insertImportedSpot(spot: SpotEntity): Long = withContext(Dispatchers.IO) {
         spotDao.insertSpot(spot)

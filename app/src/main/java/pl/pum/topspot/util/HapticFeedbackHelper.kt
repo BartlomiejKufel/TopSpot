@@ -7,9 +7,9 @@ import android.os.Vibrator
 import android.os.VibratorManager
 
 /**
- * Obsługa wibracji (haptyki):
+ * Obsługa wibracji:
  * - długie przytrzymanie mapy (dodawanie punktu)
- * - zaliczenie topu (+1)
+ * - zaliczenie topu
  */
 object HapticFeedbackHelper {
 
