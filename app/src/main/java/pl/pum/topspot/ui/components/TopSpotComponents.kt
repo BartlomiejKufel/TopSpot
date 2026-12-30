@@ -1,5 +1,6 @@
 package pl.pum.topspot.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -13,11 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Landscape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,21 +23,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import pl.pum.topspot.R
 import pl.pum.topspot.ui.theme.GradeLargeStyle
 import pl.pum.topspot.ui.theme.GradeSmallStyle
 import pl.pum.topspot.ui.theme.InkText
 import pl.pum.topspot.ui.theme.LimestoneBorder
-import pl.pum.topspot.ui.theme.PineContainer
 import pl.pum.topspot.ui.theme.PineGreen
 import pl.pum.topspot.ui.theme.StoneGray
 import pl.pum.topspot.ui.theme.SurfaceContainer
 import pl.pum.topspot.ui.theme.Terracotta
 
 /**
- * Pastylka z wyceną wspinaczkową (np. V5, 6C, 7a).
+ * Box z wyceną wspinaczkową (np. V5, 6C, 7a).
  * Zielona dla zaliczonych punktów (≥ 1 top), terakota dla niezaliczonych.
  */
 @Composable
@@ -97,7 +97,7 @@ fun CategoryBadge(
 }
 
 /**
- * Logo TopSpot (ekrany logowania i rejestracji).
+ * Logo TopSpot
  */
 @Composable
 fun TopSpotLogo(
@@ -109,26 +109,20 @@ fun TopSpotLogo(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Box(
+        Image(
+            painter = painterResource(id = R.drawable.topspot_logo),
+            contentDescription = "Logo TopSpot",
+            contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(PineGreen),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Landscape,
-                contentDescription = null,
-                tint = PineContainer,
-                modifier = Modifier.size(28.dp)
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
+                .size(82.dp)
+
+        )
+        Spacer(modifier = Modifier.width(4.dp))
         Column {
             Text(
                 text = "TopSpot",
                 color = InkText,
-                fontSize = 24.sp,
+                fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.5).sp
             )
@@ -144,7 +138,7 @@ fun TopSpotLogo(
 }
 
 /**
- * Główny przycisk akcji (min. 52.dp wysokości pod obsługę w terenie).
+ * Główny przycisk akcji
  */
 @Composable
 fun TopSpotPrimaryButton(
