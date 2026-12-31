@@ -38,6 +38,8 @@ import pl.pum.topspot.ui.auth.RegisterScreen
 import pl.pum.topspot.ui.components.TopSpotPrimaryButton
 import pl.pum.topspot.ui.map.MapScreen
 import pl.pum.topspot.ui.map.MapViewModel
+import pl.pum.topspot.ui.spots.SpotFormScreen
+import pl.pum.topspot.ui.spots.SpotFormViewModel
 import pl.pum.topspot.ui.theme.CardWhite
 import pl.pum.topspot.ui.theme.ChalkBackground
 import pl.pum.topspot.ui.theme.LimestoneBorder
@@ -249,11 +251,40 @@ private fun MainNavHost(
                 val spotId = entry.arguments?.getLong("spotId") ?: -1L
                 val lat = entry.arguments?.getString("lat")?.toDoubleOrNull() ?: 0.0
                 val lng = entry.arguments?.getString("lng")?.toDoubleOrNull() ?: 0.0
-                PlaceholderScreen(
-                    title = if (spotId > 0) "Edycja punktu" else "Nowy punkt",
-                    subtitle = "GPS: %.4f, %.4f".format(lat, lng),
-                    actionLabel = "Wróć",
-                    onAction = { navController.popBackStack() }
+                val formViewModel: SpotFormViewModel = viewModel(
+                    key = "spot_form_${spotId}_${lat}_${lng}",
+                    factory = SpotFormViewModel.Factory(
+                        userId = userId,
+                        spotIdArg = spotId,
+                        initialLat = lat,
+                        initialLng = lng,
+                        authRepository = container.authRepository,
+                        spotRepository = container.spotRepository,
+                        photoStorage = container.photoStorage
+                    )
+                )
+                val formState by formViewModel.uiState.collectAsState()
+                SpotFormScreen(
+                    state = formState,
+                    photoStorage = formViewModel.photoStorage,
+                    onNameChange = formViewModel::onNameChange,
+                    onCategoryChange = formViewModel::onCategoryChange,
+                    onGradeSelected = formViewModel::onGradeSelected,
+                    onNotesChange = formViewModel::onNotesChange,
+                    onAddPhotos = formViewModel::addPhotoUris,
+                    onRemovePhotoAt = formViewModel::removePhotoAt,
+                    onSaveClick = {
+                        formViewModel.saveSpot { savedId ->
+                            if (spotId > 0L) {
+                                navController.popBackStack()
+                            } else {
+                                navController.navigate(TopSpotRoutes.spotDetail(savedId)) {
+                                    popUpTo(TopSpotRoutes.MAP)
+                                }
+                            }
+                        }
+                    },
+                    onCloseClick = { navController.popBackStack() }
                 )
             }
             composable(TopSpotRoutes.QR_SCANNER) {

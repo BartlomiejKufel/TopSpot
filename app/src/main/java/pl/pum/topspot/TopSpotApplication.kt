@@ -8,9 +8,7 @@ import pl.pum.topspot.data.local.TopSpotDatabase
 import pl.pum.topspot.data.repository.AuthRepository
 import pl.pum.topspot.data.repository.SpotRepository
 
-/**
- * Lekki ręczny kontener zależności (MVVM + Repository bez dodatkowych frameworków DI).
- */
+
 class AppContainer(application: Application) {
     val database: TopSpotDatabase = TopSpotDatabase.getInstance(application)
     val sessionManager: SessionManager = SessionManager(application)
