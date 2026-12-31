@@ -1,9 +1,11 @@
 package pl.pum.topspot.ui.navigation
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Map
@@ -38,6 +40,8 @@ import pl.pum.topspot.ui.auth.RegisterScreen
 import pl.pum.topspot.ui.components.TopSpotPrimaryButton
 import pl.pum.topspot.ui.map.MapScreen
 import pl.pum.topspot.ui.map.MapViewModel
+import pl.pum.topspot.ui.spots.SpotDetailScreen
+import pl.pum.topspot.ui.spots.SpotDetailViewModel
 import pl.pum.topspot.ui.spots.SpotFormScreen
 import pl.pum.topspot.ui.spots.SpotFormViewModel
 import pl.pum.topspot.ui.theme.CardWhite
@@ -224,11 +228,40 @@ private fun MainNavHost(
                 arguments = listOf(navArgument("spotId") { type = NavType.LongType })
             ) { entry ->
                 val spotId = entry.arguments?.getLong("spotId") ?: -1L
-                PlaceholderScreen(
-                    title = "Szczegóły punktu",
-                    subtitle = "ID punktu: $spotId",
-                    actionLabel = "Wróć",
-                    onAction = { navController.popBackStack() }
+                val context = LocalContext.current
+                val detailViewModel: SpotDetailViewModel = viewModel(
+                    key = "spot_detail_$spotId",
+                    factory = SpotDetailViewModel.Factory(
+                        userId = userId,
+                        spotId = spotId,
+                        authRepository = container.authRepository,
+                        spotRepository = container.spotRepository,
+                        photoStorage = container.photoStorage
+                    )
+                )
+                val detailState by detailViewModel.uiState.collectAsState()
+                SpotDetailScreen(
+                    state = detailState,
+                    photoStorage = detailViewModel.photoStorage,
+                    onBackClick = { navController.popBackStack() },
+                    onEditClick = { navController.navigate(TopSpotRoutes.spotFormEdit(spotId)) },
+                    onDeleteConfirm = {
+                        detailViewModel.deleteSpot {
+                            navController.popBackStack()
+                        }
+                    },
+                    onFavoriteClick = detailViewModel::toggleFavorite,
+                    onIncrementAttempts = detailViewModel::incrementAttempts,
+                    onDecrementAttempts = detailViewModel::decrementAttempts,
+                    onIncrementTops = detailViewModel::incrementTops,
+                    onDecrementTops = detailViewModel::decrementTops,
+                    onShareQrClick = {
+                        Toast.makeText(
+                            context,
+                            "Udostępnianie QR potem",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 )
             }
             composable(
