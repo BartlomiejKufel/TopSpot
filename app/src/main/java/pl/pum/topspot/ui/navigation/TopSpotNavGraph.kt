@@ -25,15 +25,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import pl.pum.topspot.AppContainer
 import pl.pum.topspot.ui.auth.AuthViewModel
 import pl.pum.topspot.ui.auth.LoginScreen
 import pl.pum.topspot.ui.auth.RegisterScreen
 import pl.pum.topspot.ui.components.TopSpotPrimaryButton
+import pl.pum.topspot.ui.map.MapScreen
+import pl.pum.topspot.ui.map.MapViewModel
 import pl.pum.topspot.ui.theme.CardWhite
 import pl.pum.topspot.ui.theme.ChalkBackground
 import pl.pum.topspot.ui.theme.LimestoneBorder
@@ -177,9 +181,28 @@ private fun MainNavHost(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(TopSpotRoutes.MAP) {
-                PlaceholderScreen(
-                    title = "Mapa",
-                    subtitle = "Zalogowany użytkownik ID: $userId"
+                val mapViewModel: MapViewModel = viewModel(
+                    factory = MapViewModel.Factory(
+                        userId = userId,
+                        authRepository = container.authRepository,
+                        spotRepository = container.spotRepository,
+                        sessionManager = container.sessionManager
+                    )
+                )
+                val mapState by mapViewModel.uiState.collectAsState()
+                MapScreen(
+                    state = mapState,
+                    initialViewport = mapViewModel.loadInitialViewport(),
+                    onSaveViewport = mapViewModel::saveViewport,
+                    onSpotClick = { spotId ->
+                        navController.navigate(TopSpotRoutes.spotDetail(spotId))
+                    },
+                    onAddSpotAt = { lat, lng ->
+                        navController.navigate(TopSpotRoutes.spotFormNew(lat, lng))
+                    },
+                    onQrScannerClick = {
+                        navController.navigate(TopSpotRoutes.QR_SCANNER)
+                    }
                 )
             }
             composable(TopSpotRoutes.SPOTS_LIST) {
@@ -192,6 +215,52 @@ private fun MainNavHost(
                     title = "Profil",
                     actionLabel = "Wyloguj się",
                     onAction = { container.authRepository.logout() }
+                )
+            }
+            composable(
+                route = TopSpotRoutes.SPOT_DETAIL,
+                arguments = listOf(navArgument("spotId") { type = NavType.LongType })
+            ) { entry ->
+                val spotId = entry.arguments?.getLong("spotId") ?: -1L
+                PlaceholderScreen(
+                    title = "Szczegóły punktu",
+                    subtitle = "ID punktu: $spotId",
+                    actionLabel = "Wróć",
+                    onAction = { navController.popBackStack() }
+                )
+            }
+            composable(
+                route = TopSpotRoutes.SPOT_FORM,
+                arguments = listOf(
+                    navArgument("spotId") {
+                        type = NavType.LongType
+                        defaultValue = -1L
+                    },
+                    navArgument("lat") {
+                        type = NavType.StringType
+                        defaultValue = "0.0"
+                    },
+                    navArgument("lng") {
+                        type = NavType.StringType
+                        defaultValue = "0.0"
+                    }
+                )
+            ) { entry ->
+                val spotId = entry.arguments?.getLong("spotId") ?: -1L
+                val lat = entry.arguments?.getString("lat")?.toDoubleOrNull() ?: 0.0
+                val lng = entry.arguments?.getString("lng")?.toDoubleOrNull() ?: 0.0
+                PlaceholderScreen(
+                    title = if (spotId > 0) "Edycja punktu" else "Nowy punkt",
+                    subtitle = "GPS: %.4f, %.4f".format(lat, lng),
+                    actionLabel = "Wróć",
+                    onAction = { navController.popBackStack() }
+                )
+            }
+            composable(TopSpotRoutes.QR_SCANNER) {
+                PlaceholderScreen(
+                    title = "Skaner QR",
+                    actionLabel = "Anuluj",
+                    onAction = { navController.popBackStack() }
                 )
             }
         }
