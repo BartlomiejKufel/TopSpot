@@ -42,6 +42,8 @@ import pl.pum.topspot.ui.list.SpotListScreen
 import pl.pum.topspot.ui.list.SpotListViewModel
 import pl.pum.topspot.ui.map.MapScreen
 import pl.pum.topspot.ui.map.MapViewModel
+import pl.pum.topspot.ui.profile.ProfileScreen
+import pl.pum.topspot.ui.profile.ProfileViewModel
 import pl.pum.topspot.ui.spots.SpotDetailScreen
 import pl.pum.topspot.ui.spots.SpotDetailViewModel
 import pl.pum.topspot.ui.spots.SpotFormScreen
@@ -238,10 +240,25 @@ private fun MainNavHost(
                 )
             }
             composable(TopSpotRoutes.PROFILE) {
-                PlaceholderScreen(
-                    title = "Profil",
-                    actionLabel = "Wyloguj się",
-                    onAction = { container.authRepository.logout() }
+                val profileViewModel: ProfileViewModel = viewModel(
+                    factory = ProfileViewModel.Factory(
+                        userId = userId,
+                        authRepository = container.authRepository,
+                        spotRepository = container.spotRepository
+                    )
+                )
+                val profileState by profileViewModel.uiState.collectAsState()
+                ProfileScreen(
+                    state = profileState,
+                    onScaleSelected = profileViewModel::onScaleSelected,
+                    onOpenChangePassword = profileViewModel::openChangePasswordDialog,
+                    onDismissChangePassword = profileViewModel::dismissChangePasswordDialog,
+                    onCurrentPasswordChange = profileViewModel::onCurrentPasswordChange,
+                    onNewPasswordChange = profileViewModel::onNewPasswordChange,
+                    onConfirmPasswordChange = profileViewModel::onConfirmPasswordChange,
+                    onSubmitChangePassword = profileViewModel::submitChangePassword,
+                    onConsumeStatusMessage = profileViewModel::consumeStatusMessage,
+                    onLogoutClick = profileViewModel::logout
                 )
             }
             composable(
