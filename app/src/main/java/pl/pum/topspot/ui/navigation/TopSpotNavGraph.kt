@@ -38,6 +38,8 @@ import pl.pum.topspot.ui.auth.AuthViewModel
 import pl.pum.topspot.ui.auth.LoginScreen
 import pl.pum.topspot.ui.auth.RegisterScreen
 import pl.pum.topspot.ui.components.TopSpotPrimaryButton
+import pl.pum.topspot.ui.list.SpotListScreen
+import pl.pum.topspot.ui.list.SpotListViewModel
 import pl.pum.topspot.ui.map.MapScreen
 import pl.pum.topspot.ui.map.MapViewModel
 import pl.pum.topspot.ui.spots.SpotDetailScreen
@@ -212,8 +214,27 @@ private fun MainNavHost(
                 )
             }
             composable(TopSpotRoutes.SPOTS_LIST) {
-                PlaceholderScreen(
-                    title = "Twoje trasy"
+                val listViewModel: SpotListViewModel = viewModel(
+                    factory = SpotListViewModel.Factory(
+                        userId = userId,
+                        authRepository = container.authRepository,
+                        spotRepository = container.spotRepository,
+                        photoStorage = container.photoStorage
+                    )
+                )
+                val listState by listViewModel.uiState.collectAsState()
+                SpotListScreen(
+                    state = listState,
+                    photoStorage = listViewModel.photoStorage,
+                    onSelectAll = listViewModel::selectAllFilter,
+                    onToggleFavorites = listViewModel::toggleFavoritesOnly,
+                    onToggleTopped = listViewModel::toggleToppedOnly,
+                    onToggleCategory = listViewModel::toggleCategory,
+                    onGradeRangeChange = listViewModel::onGradeRangeChange,
+                    onSpotClick = { spotId ->
+                        navController.navigate(TopSpotRoutes.spotDetail(spotId))
+                    },
+                    onFavoriteClick = listViewModel::toggleFavorite
                 )
             }
             composable(TopSpotRoutes.PROFILE) {
