@@ -60,6 +60,7 @@ import pl.pum.topspot.data.local.PhotoStorage
 import pl.pum.topspot.data.model.GradeConverter
 import pl.pum.topspot.ui.components.CategoryBadge
 import pl.pum.topspot.ui.components.GradeBadge
+import pl.pum.topspot.ui.qr.ShareQrBottomSheet
 import pl.pum.topspot.ui.theme.CardWhite
 import pl.pum.topspot.ui.theme.ChalkBackground
 import pl.pum.topspot.ui.theme.CounterValueStyle
@@ -92,6 +93,7 @@ fun SpotDetailScreen(
 ) {
     val context = LocalContext.current
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showShareQrSheet by remember { mutableStateOf(false) }
 
     val spotWithPhotos = state.spotWithPhotos
     if (!state.isLoaded) {
@@ -145,7 +147,10 @@ fun SpotDetailScreen(
                         .padding(horizontal = 16.dp, vertical = 14.dp)
                 ) {
                     Button(
-                        onClick = onShareQrClick,
+                        onClick = {
+                            showShareQrSheet = true
+                            onShareQrClick()
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
@@ -534,6 +539,14 @@ fun SpotDetailScreen(
                     Text("Anuluj", color = PineGreen)
                 }
             }
+        )
+    }
+
+    if (showShareQrSheet) {
+        ShareQrBottomSheet(
+            spot = spot,
+            preferredScale = state.preferredScale,
+            onDismiss = { showShareQrSheet = false }
         )
     }
 }

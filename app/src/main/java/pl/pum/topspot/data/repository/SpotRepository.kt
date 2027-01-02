@@ -158,6 +158,19 @@ class SpotRepository(
     }
 
     /**
+     * Sprawdza, czy użytkownik ma już ten sam punkt (ta sama nazwa, kategoria i bliskie współrzędne GPS).
+     */
+    suspend fun findDuplicateSpot(spot: SpotEntity): SpotEntity? = withContext(Dispatchers.IO) {
+        spotDao.findDuplicateSpot(
+            userId = spot.userId,
+            name = spot.name,
+            category = spot.category,
+            latitude = spot.latitude,
+            longitude = spot.longitude
+        )
+    }
+
+    /**
      * Szybki import punktu z kodu QR (oczywiście bez zdjęć).
      */
     suspend fun insertImportedSpot(spot: SpotEntity): Long = withContext(Dispatchers.IO) {

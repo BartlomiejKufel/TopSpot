@@ -1,11 +1,8 @@
 package pl.pum.topspot.ui.navigation
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Map
@@ -21,9 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -37,13 +34,14 @@ import pl.pum.topspot.AppContainer
 import pl.pum.topspot.ui.auth.AuthViewModel
 import pl.pum.topspot.ui.auth.LoginScreen
 import pl.pum.topspot.ui.auth.RegisterScreen
-import pl.pum.topspot.ui.components.TopSpotPrimaryButton
 import pl.pum.topspot.ui.list.SpotListScreen
 import pl.pum.topspot.ui.list.SpotListViewModel
 import pl.pum.topspot.ui.map.MapScreen
 import pl.pum.topspot.ui.map.MapViewModel
 import pl.pum.topspot.ui.profile.ProfileScreen
 import pl.pum.topspot.ui.profile.ProfileViewModel
+import pl.pum.topspot.ui.qr.QrScannerScreen
+import pl.pum.topspot.ui.qr.QrScannerViewModel
 import pl.pum.topspot.ui.spots.SpotDetailScreen
 import pl.pum.topspot.ui.spots.SpotDetailViewModel
 import pl.pum.topspot.ui.spots.SpotFormScreen
@@ -266,7 +264,6 @@ private fun MainNavHost(
                 arguments = listOf(navArgument("spotId") { type = NavType.LongType })
             ) { entry ->
                 val spotId = entry.arguments?.getLong("spotId") ?: -1L
-                val context = LocalContext.current
                 val detailViewModel: SpotDetailViewModel = viewModel(
                     key = "spot_detail_$spotId",
                     factory = SpotDetailViewModel.Factory(
@@ -293,13 +290,7 @@ private fun MainNavHost(
                     onDecrementAttempts = detailViewModel::decrementAttempts,
                     onIncrementTops = detailViewModel::incrementTops,
                     onDecrementTops = detailViewModel::decrementTops,
-                    onShareQrClick = {
-                        Toast.makeText(
-                            context,
-                            "Udostępnianie QR potem",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+                    onShareQrClick = {}
                 )
             }
             composable(
@@ -359,36 +350,32 @@ private fun MainNavHost(
                 )
             }
             composable(TopSpotRoutes.QR_SCANNER) {
-                PlaceholderScreen(
-                    title = "Skaner QR",
-                    actionLabel = "Anuluj",
-                    onAction = { navController.popBackStack() }
+                val context = LocalContext.current
+                val qrViewModel: QrScannerViewModel = viewModel(
+                    factory = QrScannerViewModel.Factory(
+                        userId = userId,
+                        spotRepository = container.spotRepository
+                    )
+                )
+                val qrState by qrViewModel.uiState.collectAsState()
+                QrScannerScreen(
+                    state = qrState,
+                    onCodeScanned = { rawText ->
+                        qrViewModel.onCodeScanned(rawText) { importedId ->
+                            Toast.makeText(
+                                context,
+                                "Zaimportowano punkt (bez zdjęć).",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            navController.navigate(TopSpotRoutes.spotDetail(importedId)) {
+                                popUpTo(TopSpotRoutes.MAP)
+                            }
+                        }
+                    },
+                    onClearError = qrViewModel::clearError,
+                    onBackClick = { navController.popBackStack() }
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(
-    title: String,
-    subtitle: String? = null,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
-        if (subtitle != null) {
-            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = StoneGray)
-        }
-        if (actionLabel != null && onAction != null) {
-            TopSpotPrimaryButton(text = actionLabel, onClick = onAction)
         }
     }
 }

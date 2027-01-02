@@ -17,6 +17,26 @@ interface SpotDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSpot(spot: SpotEntity): Long
 
+    @Query(
+        """
+        SELECT * FROM spots
+        WHERE user_id = :userId
+          AND name = :name COLLATE NOCASE
+          AND category = :category
+          AND ABS(latitude - :latitude) < :coordTolerance
+          AND ABS(longitude - :longitude) < :coordTolerance
+        LIMIT 1
+        """
+    )
+    suspend fun findDuplicateSpot(
+        userId: Long,
+        name: String,
+        category: SpotCategory,
+        latitude: Double,
+        longitude: Double,
+        coordTolerance: Double = 0.0001
+    ): SpotEntity?
+
     @Update
     suspend fun updateSpot(spot: SpotEntity)
 
