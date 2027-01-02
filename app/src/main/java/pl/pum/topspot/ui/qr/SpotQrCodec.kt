@@ -13,7 +13,7 @@ import pl.pum.topspot.ui.theme.CardWhite
 import pl.pum.topspot.ui.theme.InkText
 
 /**
- * Serializacja, walidacja i generowanie kodu QR dla metadanych punktu TopSpot (bez zdjęć).
+ * Generowanie kodu QR dla danych punktu
  */
 object SpotQrCodec {
 

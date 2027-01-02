@@ -99,7 +99,7 @@ fun QrScannerScreen(
         DecoratedBarcodeView(context).apply {
             decoderFactory = DefaultDecoderFactory(listOf(BarcodeFormat.QR_CODE))
             setStatusText("")
-            // Ukrywamy domyślny prostokątny celownik ZXing, żeby została wyłącznie nasza ramka TopSpot
+            // Ukrywamy domyślny prostokątny celownik ZXing
             viewFinder.visibility = View.GONE
             statusView.visibility = View.GONE
             decodeContinuous(object : BarcodeCallback {
@@ -148,7 +148,6 @@ fun QrScannerScreen(
                 modifier = Modifier.fillMaxSize(),
                 factory = { barcodeView }
             )
-            // Delikatne przyciemnienie wokół ramki skanera
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -156,7 +155,7 @@ fun QrScannerScreen(
             )
         }
 
-        // Górny przycisk powrotu
+        // przycisk powrotu
         Surface(
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -176,7 +175,7 @@ fun QrScannerScreen(
             }
         }
 
-        // Środkowa ramka skanowania QR + podpowiedź
+        // Środkowa ramka skanowania
         Column(
             modifier = Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -218,7 +217,7 @@ fun QrScannerScreen(
             )
         }
 
-        // Dolny przycisk Anuluj skanowanie
+        // przycisk Anuluj
         Button(
             onClick = onBackClick,
             modifier = Modifier

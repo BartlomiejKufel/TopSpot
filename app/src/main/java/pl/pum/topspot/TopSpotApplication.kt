@@ -2,6 +2,7 @@ package pl.pum.topspot
 
 import android.app.Application
 import org.osmdroid.config.Configuration
+import pl.pum.topspot.data.local.BackupManager
 import pl.pum.topspot.data.local.PhotoStorage
 import pl.pum.topspot.data.local.SessionManager
 import pl.pum.topspot.data.local.TopSpotDatabase
@@ -15,6 +16,7 @@ class AppContainer(application: Application) {
     val photoStorage: PhotoStorage = PhotoStorage(application)
     val authRepository: AuthRepository = AuthRepository(database.userDao(), sessionManager)
     val spotRepository: SpotRepository = SpotRepository(database, photoStorage)
+    val backupManager: BackupManager = BackupManager(application, database, photoStorage)
 }
 
 class TopSpotApplication : Application() {

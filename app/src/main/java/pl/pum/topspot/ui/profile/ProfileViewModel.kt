@@ -1,5 +1,6 @@
 package pl.pum.topspot.ui.profile
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import pl.pum.topspot.data.local.BackupManager
 import pl.pum.topspot.data.model.GradeScale
 import pl.pum.topspot.data.repository.AuthRepository
 import pl.pum.topspot.data.repository.AuthResult
@@ -29,6 +31,7 @@ data class ProfileUiState(
     val preferredScale: GradeScale = GradeScale.V_SCALE,
     val spotCount: Int = 0,
     val totalTops: Int = 0,
+    val isBackupBusy: Boolean = false,
     val passwordDialog: ChangePasswordState = ChangePasswordState(),
     val statusMessage: String? = null
 ) {
@@ -47,26 +50,29 @@ data class ProfileUiState(
 class ProfileViewModel(
     private val userId: Long,
     private val authRepository: AuthRepository,
-    spotRepository: SpotRepository
+    spotRepository: SpotRepository,
+    private val backupManager: BackupManager
 ) : ViewModel() {
 
     private val passwordDialogState = MutableStateFlow(ChangePasswordState())
     private val statusMessage = MutableStateFlow<String?>(null)
+    private val isBackupBusy = MutableStateFlow(false)
 
     val uiState: StateFlow<ProfileUiState> = combine(
         authRepository.currentUser,
         spotRepository.observeSpotCount(userId),
         spotRepository.observeTotalTops(userId),
         passwordDialogState,
-        statusMessage
-    ) { user, spotCount, totalTops, dialog, message ->
+        combine(statusMessage, isBackupBusy) { msg, busy -> msg to busy }
+    ) { user, spotCount, totalTops, dialog, statusPair ->
         ProfileUiState(
             username = user?.username.orEmpty(),
             preferredScale = user?.preferredScale ?: GradeScale.V_SCALE,
             spotCount = spotCount,
             totalTops = totalTops,
+            isBackupBusy = statusPair.second,
             passwordDialog = dialog,
-            statusMessage = message
+            statusMessage = statusPair.first
         )
     }.stateIn(
         scope = viewModelScope,
@@ -127,6 +133,43 @@ class ProfileViewModel(
         }
     }
 
+    fun exportBackup(targetUri: Uri) {
+        if (isBackupBusy.value) return
+        viewModelScope.launch {
+            isBackupBusy.value = true
+            try {
+                val result = backupManager.exportBackup(userId, targetUri)
+                statusMessage.value =
+                    "Zapisano kopię: ${result.spotCount} punktów."
+            } catch (e: Exception) {
+                statusMessage.value = e.message ?: "Nie udało się zapisać kopii zapasowej."
+            } finally {
+                isBackupBusy.value = false
+            }
+        }
+    }
+
+    fun importBackup(sourceUri: Uri) {
+        if (isBackupBusy.value) return
+        viewModelScope.launch {
+            isBackupBusy.value = true
+            try {
+                val result = backupManager.importBackup(userId, sourceUri)
+                statusMessage.value = buildString {
+                    append("Zaimportowano ${result.importedSpots} punktów.")
+                    if (result.skippedDuplicates > 0) {
+                        append(", pominiętych duplikatów: ${result.skippedDuplicates}")
+                    }
+                    append(".")
+                }
+            } catch (e: Exception) {
+                statusMessage.value = e.message ?: "Nie udało się zaimportować kopii zapasowej."
+            } finally {
+                isBackupBusy.value = false
+            }
+        }
+    }
+
     fun consumeStatusMessage() {
         statusMessage.value = null
     }
@@ -138,11 +181,12 @@ class ProfileViewModel(
     class Factory(
         private val userId: Long,
         private val authRepository: AuthRepository,
-        private val spotRepository: SpotRepository
+        private val spotRepository: SpotRepository,
+        private val backupManager: BackupManager
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return ProfileViewModel(userId, authRepository, spotRepository) as T
+            return ProfileViewModel(userId, authRepository, spotRepository, backupManager) as T
         }
     }
 }

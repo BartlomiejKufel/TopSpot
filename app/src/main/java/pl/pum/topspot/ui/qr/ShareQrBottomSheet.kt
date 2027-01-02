@@ -73,7 +73,7 @@ fun ShareQrBottomSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Górny pasek: tytuł + przycisk zamknij
+            // Górny pasek
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -99,7 +99,7 @@ fun ShareQrBottomSheet(
                 }
             }
 
-            // Podsumowanie: Nazwa • Wycena • Kategoria
+            // Podsumowanie
             Text(
                 text = "${spot.name} • $gradeLabel • ${spot.category.displayName}",
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
@@ -122,7 +122,6 @@ fun ShareQrBottomSheet(
                 )
             }
 
-            // Informacja o braku zdjęć w kodzie QR
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -48,6 +48,10 @@ interface SpotDao {
     fun observeAllSpotsWithPhotos(userId: Long): Flow<List<SpotWithPhotos>>
 
     @Transaction
+    @Query("SELECT * FROM spots WHERE user_id = :userId ORDER BY created_at ASC")
+    suspend fun getAllSpotsWithPhotos(userId: Long): List<SpotWithPhotos>
+
+    @Transaction
     @Query(
         """
         SELECT * FROM spots

@@ -242,7 +242,8 @@ private fun MainNavHost(
                     factory = ProfileViewModel.Factory(
                         userId = userId,
                         authRepository = container.authRepository,
-                        spotRepository = container.spotRepository
+                        spotRepository = container.spotRepository,
+                        backupManager = container.backupManager
                     )
                 )
                 val profileState by profileViewModel.uiState.collectAsState()
@@ -255,6 +256,8 @@ private fun MainNavHost(
                     onNewPasswordChange = profileViewModel::onNewPasswordChange,
                     onConfirmPasswordChange = profileViewModel::onConfirmPasswordChange,
                     onSubmitChangePassword = profileViewModel::submitChangePassword,
+                    onExportBackup = profileViewModel::exportBackup,
+                    onImportBackup = profileViewModel::importBackup,
                     onConsumeStatusMessage = profileViewModel::consumeStatusMessage,
                     onLogoutClick = profileViewModel::logout
                 )
